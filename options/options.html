@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="utf-8">
+  <title>KF AI Mail Check – Ρυθμίσεις</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { max-width: 760px; margin: 32px auto; font: 15px/1.5 system-ui, sans-serif; padding: 0 16px 48px; }
+    h1 { font-size: 20px; margin-bottom: 4px; }
+    h2 { font-size: 16px; margin: 32px 0 6px; border-top: 1px solid rgba(128,128,128,0.35); padding-top: 16px; }
+    label { display: flex; flex-direction: column; gap: 4px; margin: 12px 0; font-weight: 600; }
+    input, select { font: inherit; padding: 7px 9px; border-radius: 6px; border: 1px solid #8a8a8a; background: transparent; color: inherit; }
+    .row { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; align-items: center; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    button { font: inherit; padding: 7px 13px; border-radius: 6px; border: 1px solid #8a8a8a; background: transparent; color: inherit; cursor: pointer; }
+    button.primary { background: #F5B800; border-color: #F5B800; color: #1d1d1d; font-weight: 600; }
+    button.small { padding: 3px 9px; font-size: 13px; }
+    .note { font-size: 13px; opacity: 0.8; }
+    #msg { font-weight: 600; min-height: 1.5em; }
+    .err { color: #c62828; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 5px 6px; border-bottom: 1px solid rgba(128,128,128,0.25); vertical-align: top; }
+    td.num, th.num { text-align: right; white-space: nowrap; }
+    ul { padding-left: 18px; }
+    li { margin: 3px 0; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <h1>KF AI Mail Check</h1>
+  <p class="note">Το add-on δεν στέλνει τίποτα μόνο του: το AI προτείνει διορθώσεις και εσείς αποφασίζετε ποιες θα εφαρμοστούν. Το κείμενο του email μεταφέρεται στον πάροχο που επιλέγετε.</p>
+
+  <h2>Πάροχος και σύνδεση</h2>
+  <label>Πάροχος
+    <select id="provider">
+      <option value="claude">Claude (Anthropic)</option>
+      <option value="openai">ChatGPT (OpenAI)</option>
+      <option value="gemini">Gemini (Google)</option>
+      <option value="custom">Άλλο (OpenAI-συμβατό, π.χ. Ollama τοπικά)</option>
+    </select>
+  </label>
+  <label>Μοντέλο
+    <input id="model" placeholder="">
+  </label>
+  <label id="baseRow" hidden>Base URL του endpoint
+    <input id="baseUrl" placeholder="http://localhost:11434/v1">
+  </label>
+  <label>Κλειδί API
+    <input id="apiKey" type="password" autocomplete="off">
+  </label>
+  <div class="row">
+    <button id="save" class="primary">Αποθήκευση</button>
+    <button id="test">Δοκιμή σύνδεσης</button>
+  </div>
+  <p id="msg"></p>
+  <p class="note">Το κλειδί αποθηκεύεται τοπικά στο προφίλ του Thunderbird, σε απλό κείμενο. Για ευαίσθητους πελάτες μπορείτε να επιλέξετε τοπικό μοντέλο (Ollama) στο «Άλλο».</p>
+
+  <h2>Κόστος</h2>
+  <p class="note">Τιμές ανά 1 εκατομμύριο tokens, σε USD, για το μοντέλο που έχετε επιλέξει. Δεν έχουν προεπιλογή: βάλτε τις από τη σελίδα τιμών του παρόχου. Οι τιμές αποθηκεύονται ξεχωριστά για κάθε πάροχο και μοντέλο.</p>
+  <div class="two">
+    <label>Εισόδου (USD / 1M tokens)
+      <input id="pIn" type="number" min="0" step="0.0001">
+    </label>
+    <label>Εξόδου (USD / 1M tokens)
+      <input id="pOut" type="number" min="0" step="0.0001">
+    </label>
+  </div>
+  <label>Ισοτιμία USD → EUR
+    <input id="eurRate" type="number" min="0" step="0.0001" style="max-width:160px">
+  </label>
+  <p class="note">Τρέχον κλειδί τιμής: <span id="pKey"></span></p>
+
+  <h2>Αγνοημένες διορθώσεις</h2>
+  <p class="note">Οι διορθώσεις που έχετε επιλέξει «Να μην ξαναπροτείνει» δεν εμφανίζονται ξανά και δίνονται στο AI ως περιορισμός.</p>
+  <ul id="ignored"></ul>
+  <p id="noIgnored" class="note" hidden>Δεν υπάρχουν αγνοημένες διορθώσεις.</p>
+  <div class="row"><button id="clearIgnored" class="small" hidden>Καθαρισμός λίστας</button></div>
+
+  <h2>Ιστορικό ελέγχων</h2>
+  <p id="totals" class="note"></p>
+  <table>
+    <thead>
+      <tr>
+        <th>Ημερομηνία</th>
+        <th>Θέμα</th>
+        <th>Μοντέλο</th>
+        <th class="num">Εφαρμόστηκαν</th>
+        <th class="num">Tokens</th>
+        <th class="num">Κόστος</th>
+      </tr>
+    </thead>
+    <tbody id="history"></tbody>
+  </table>
+  <p id="noHistory" class="note" hidden>Δεν υπάρχουν έλεγχοι ακόμη.</p>
+  <div class="row"><button id="clearHistory" class="small">Καθαρισμός ιστορικού</button></div>
+
+  <script src="../lib/providers.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

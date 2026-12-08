@@ -1,0 +1,35 @@
+{
+  "manifest_version": 2,
+  "name": "KF AI Mail Check",
+  "version": "1.0.0",
+  "description": "Κουμπί στη σύνθεση email για έλεγχο ορθογραφίας, γραμματικής και λογικής με το AI της επιλογής σας (Claude, ChatGPT, Gemini ή άλλο).",
+  "author": "Kostas Fryganiotis",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "kf-ai-mail-check@kfphotography.gr",
+      "strict_min_version": "128.0"
+    }
+  },
+  "permissions": [
+    "compose",
+    "storage",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://api.anthropic.com/*",
+    "https://api.openai.com/*",
+    "https://generativelanguage.googleapis.com/*"
+  ],
+  "optional_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "compose_action": {
+    "default_title": "Έλεγχος κειμένου με AI",
+    "default_popup": "popup/popup.html"
+  },
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": true
+  }
+}
