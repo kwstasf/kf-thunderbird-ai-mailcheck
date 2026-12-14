@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "KF AI Mail Check",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Κουμπί στη σύνθεση email για έλεγχο ορθογραφίας, γραμματικής και λογικής με το AI της επιλογής σας (Claude, ChatGPT, Gemini ή άλλο).",
   "author": "Kostas Fryganiotis",
   "browser_specific_settings": {
